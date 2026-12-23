@@ -4,9 +4,11 @@ SELECT
   ?nativeLabel
   ?population
   ?type
+  ?wmCode
   ?iso639_1
   ?iso639_2
   ?iso639_3
+  ?iso639_6
   ?ethnologueStatusLabel
 WHERE {
   {
@@ -15,14 +17,18 @@ WHERE {
       (SAMPLE(?nativeLabel) AS ?nativeLabel)
       (SAMPLE(?population) AS ?population)
       (COALESCE(SAMPLE(?signedCheck), "spoken") AS ?type)
+      (SAMPLE(?wmCode) AS ?wmCode)
       (SAMPLE(?iso639_1) AS ?iso639_1)
       (SAMPLE(?iso639_2) AS ?iso639_2)
       (SAMPLE(?iso639_3) AS ?iso639_3)
+      (SAMPLE(?iso639_6) AS ?iso639_6)
       (SAMPLE(?ethnologueStatus) AS ?ethnologueStatus)
     WHERE {
       VALUES ?languages {
         wd:Q34770    # language
         wd:Q20162172 # human language
+        wd:Q25295    # language family
+        wd:Q315      # language
         wd:Q33742    # natural language
         wd:Q34228    # signed language
         wd:Q33384    # dialect
@@ -30,9 +36,20 @@ WHERE {
         wd:Q436240   # ancient language
         wd:Q45762    # dead language
         wd:Q38058796 # extinct language
+        wd:Q2315359  # historical language
         wd:Q33215    # constructed language
         wd:Q33289    # creole
         wd:Q20825842 # Standard variety
+        wd:Q838296
+        wd:Q2519134
+        wd:Q17376908 # languoid
+        wd:Q1149626
+        wd:Q1208380  # dialect group
+        wd:Q152559   # macrolanguage
+        wd:Q399495   # standard language
+        wd:Q43091    # orthography
+        wd:Q64362969 # language in script
+        wd:Q839470
       }
 
       # Match P31 across Preferred and Normal ranks
@@ -53,6 +70,8 @@ WHERE {
       OPTIONAL { ?language wdt:P218 ?iso639_1 . }
       OPTIONAL { ?language wdt:P219 ?iso639_2 . }
       OPTIONAL { ?language wdt:P220 ?iso639_3 . }
+      OPTIONAL { ?language wdt:P221 ?iso639_6 . }
+      OPTIONAL { ?language wdt:P424 ?wmCode . }
     }
     GROUP BY ?language
   }
