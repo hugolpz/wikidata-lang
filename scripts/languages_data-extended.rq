@@ -1,32 +1,32 @@
 SELECT
-  ?language
-  ?languageLabel
-  ?nativeLabel
+  ?wd
+  ?wdLabel
+  ?native
   ?population
   ?coordinates
   ?type
   ?wmCode
-  ?iso639_1
-  ?iso639_2
-  ?iso639_3
-  ?iso639_6
+  ?iso6391
+  ?iso6392
+  ?iso6393
+  ?iso6396
   ?ethnologueStatusLabel
 WHERE {
   {
     SELECT
-      ?language
-      (SAMPLE(?nativeLabel) AS ?nativeLabel)
+      ?wd
+      (SAMPLE(?native) AS ?native)
       (SAMPLE(?population) AS ?population)
       (SAMPLE(?coordinates) AS ?coordinates)
       (COALESCE(SAMPLE(?signedCheck), "spoken") AS ?type)
       (SAMPLE(?wmCode) AS ?wmCode)
-      (SAMPLE(?iso639_1) AS ?iso639_1)
-      (SAMPLE(?iso639_2) AS ?iso639_2)
-      (SAMPLE(?iso639_3) AS ?iso639_3)
-      (SAMPLE(?iso639_6) AS ?iso639_6)
+      (SAMPLE(?iso6391) AS ?iso6391)
+      (SAMPLE(?iso6392) AS ?iso6392)
+      (SAMPLE(?iso6393) AS ?iso6393)
+      (SAMPLE(?iso6396) AS ?iso6396)
       (SAMPLE(?ethnologueStatus) AS ?ethnologueStatus)
     WHERE {
-      VALUES ?languages {
+      VALUES ?language_type {
         wd:Q34770    # language
         wd:Q20162172 # human language
         wd:Q25295    # language family
@@ -55,28 +55,28 @@ WHERE {
       }
 
       # Match P31 across Preferred and Normal ranks
-      ?language p:P31 ?stmt .
-      ?stmt ps:P31 ?languages .
+      ?wd p:P31 ?stmt .
+      ?stmt ps:P31 ?language_type .
       ?stmt wikibase:rank ?rank .
       FILTER(?rank != wikibase:DeprecatedRank)
 
       # Check for signed language without triggering the EXISTS parser bug
       OPTIONAL {
-        ?language wdt:P31 wd:Q34228 .
+        ?wd wdt:P31 wd:Q34228 .
         BIND("signed" AS ?signedCheck)
       }
 
-      OPTIONAL { ?language wdt:P1705 ?nativeLabel . }
-      OPTIONAL { ?language wdt:P1098 ?population . }
-      OPTIONAL { ?language wdt:P625 ?coordinates . }
-      OPTIONAL { ?language wdt:P3823 ?ethnologueStatus . }
-      OPTIONAL { ?language wdt:P218 ?iso639_1 . }
-      OPTIONAL { ?language wdt:P219 ?iso639_2 . }
-      OPTIONAL { ?language wdt:P220 ?iso639_3 . }
-      OPTIONAL { ?language wdt:P221 ?iso639_6 . }
-      OPTIONAL { ?language wdt:P424 ?wmCode . }
+      OPTIONAL { ?wd wdt:P1705 ?native . }
+      OPTIONAL { ?wd wdt:P1098 ?population . }
+      OPTIONAL { ?wd wdt:P625 ?coordinates . }
+      OPTIONAL { ?wd wdt:P3823 ?ethnologueStatus . }
+      OPTIONAL { ?wd wdt:P218 ?iso6391 . }
+      OPTIONAL { ?wd wdt:P219 ?iso6392 . }
+      OPTIONAL { ?wd wdt:P220 ?iso6393 . }
+      OPTIONAL { ?wd wdt:P221 ?iso6396 . }
+      OPTIONAL { ?wd wdt:P424 ?wmCode . }
     }
-    GROUP BY ?language
+    GROUP BY ?wd
   }
 
   ### Resolve labels outside the subquery
