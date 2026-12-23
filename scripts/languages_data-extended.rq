@@ -1,0 +1,63 @@
+SELECT
+  ?language
+  ?languageLabel
+  ?nativeLabel
+  ?population
+  ?type
+  ?iso639_1
+  ?iso639_2
+  ?iso639_3
+  ?ethnologueStatusLabel
+WHERE {
+  {
+    SELECT
+      ?language
+      (SAMPLE(?nativeLabel) AS ?nativeLabel)
+      (SAMPLE(?population) AS ?population)
+      (COALESCE(SAMPLE(?signedCheck), "spoken") AS ?type)
+      (SAMPLE(?iso639_1) AS ?iso639_1)
+      (SAMPLE(?iso639_2) AS ?iso639_2)
+      (SAMPLE(?iso639_3) AS ?iso639_3)
+      (SAMPLE(?ethnologueStatus) AS ?ethnologueStatus)
+    WHERE {
+      VALUES ?languages {
+        wd:Q34770    # language
+        wd:Q20162172 # human language
+        wd:Q33742    # natural language
+        wd:Q34228    # signed language
+        wd:Q33384    # dialect
+        wd:Q1288568  # modern language
+        wd:Q436240   # ancient language
+        wd:Q45762    # dead language
+        wd:Q38058796 # extinct language
+        wd:Q33215    # constructed language
+        wd:Q33289    # creole
+        wd:Q20825842 # Standard variety
+      }
+
+      # Match P31 across Preferred and Normal ranks
+      ?language p:P31 ?stmt .
+      ?stmt ps:P31 ?languages .
+      ?stmt wikibase:rank ?rank .
+      FILTER(?rank != wikibase:DeprecatedRank)
+
+      # Check for signed language without triggering the EXISTS parser bug
+      OPTIONAL {
+        ?language wdt:P31 wd:Q34228 .
+        BIND("signed" AS ?signedCheck)
+      }
+
+      OPTIONAL { ?language wdt:P1705 ?nativeLabel . }
+      OPTIONAL { ?language wdt:P1098 ?population . }
+      OPTIONAL { ?language wdt:P3823 ?ethnologueStatus . }
+      OPTIONAL { ?language wdt:P218 ?iso639_1 . }
+      OPTIONAL { ?language wdt:P219 ?iso639_2 . }
+      OPTIONAL { ?language wdt:P220 ?iso639_3 . }
+    }
+    GROUP BY ?language
+  }
+
+  ### Resolve labels outside the subquery
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+}
+ORDER BY ASC(?type)
